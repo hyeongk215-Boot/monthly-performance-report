@@ -163,9 +163,23 @@
     });
   }
 
+  // 흥아물류 지점 컬럼의 표시 순서입니다. 서버는 가나다순으로 보내므로 열 위치만 바꿉니다.
+  // 목록에 없는 새 지점은 하문 뒤, 합계 앞에 서버가 보낸 순서대로 둡니다.
+  var HEUNGA_OFFICE_ORDER = ["상해", "연운항", "천진", "닝보", "하문"];
+  function sortHeungaColumns(columns) {
+    var totalAt = columns.map(function (c) { return c.label; }).indexOf("흥아물류 합계");
+    if (totalAt === -1) return columns; // YJC 포워딩 표는 그대로 둡니다.
+    function rank(c) {
+      var i = HEUNGA_OFFICE_ORDER.indexOf(c.label);
+      return i === -1 ? HEUNGA_OFFICE_ORDER.length : i;
+    }
+    var offices = columns.slice(0, totalAt).sort(function (a, b) { return rank(a) - rank(b); });
+    return offices.concat(columns.slice(totalAt));
+  }
+
   function renderGroupResult(data) {
     lastGroupData = data;
-    var columns = (data && data.columns) || [];
+    var columns = sortHeungaColumns((data && data.columns) || []);
     document.getElementById("reportCurrentLabel").textContent = t("reportCurrentSheetName") + " (" + (data ? data.startYm + "~" + data.endYm : "") + ")";
     document.getElementById("reportPrevLabel").textContent = t("reportPrevSheetName") + " (" + (data ? data.priorStartYm + "~" + data.priorEndYm : "") + ")";
     renderPivotTable("reportCurrentTable", columns, "current");
